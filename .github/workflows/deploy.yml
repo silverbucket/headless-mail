@@ -1,0 +1,32 @@
+name: Deploy to 5apps
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run build
+      - name: Publish browser files
+        env:
+          FIVEAPPS_DEPLOY_KEY: ${{ secrets.FIVEAPPS_DEPLOY_KEY }}
+          FIVEAPPS_REMOTE: ${{ vars.FIVEAPPS_REMOTE }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/5apps_key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "${FIVEAPPS_DEPLOY_KEY:?Set FIVEAPPS_DEPLOY_KEY in repository secrets}" > "$key"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$PWD/.github/5apps_known_hosts"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          bash scripts/deploy.sh

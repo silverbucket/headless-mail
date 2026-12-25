@@ -81,3 +81,19 @@ mail as read. If IMAP UIDVALIDITY changes, the affected folder restarts
 with the recent window and appears in `reset`.
 
 Run `bun run test` for the offline tests.
+
+## Deploy to 5apps
+
+In GitHub Actions, choose **Deploy to 5apps → Run workflow** on `master`.
+This runs the tests and publishes only `index.html` and `app.js`. No tags
+or releases are created.
+
+For setup, register the deploy key's public half on 5apps and store the
+private half in the GitHub Actions secret `FIVEAPPS_DEPLOY_KEY`. The app
+should serve files from the repository root. The default Git remote is
+`git@5apps.com:silverbucket_headless-mail.git`. Set the Actions variable
+`FIVEAPPS_REMOTE` if 5apps assigns a different URL.
+
+You can also run `bun run deploy` from a clean local `master` checkout
+with SSH access to 5apps. The same remote override works as an environment
+variable. Users enter mail credentials at runtime.

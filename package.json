@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bun build browser.js --target=browser --outfile=app.js --minify",
+    "deploy": "bun run build && bash scripts/deploy.sh",
     "mail": "node cli.js",
     "test": "node --test"
   },
