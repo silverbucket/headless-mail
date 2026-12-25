@@ -1,8 +1,10 @@
 import { accountKey, checkMail } from "./mail.js";
+import { setupCompose } from "./compose.js";
 
 window.checkMail = checkMail;
-const form = document.querySelector("form");
-const fields = document.querySelector("fieldset");
+const form = document.querySelector("#reader");
+const composer = setupCompose(form);
+const fields = form.querySelector("fieldset");
 const status = document.querySelector("#status");
 const messages = document.querySelector("#messages");
 const olderButton = document.querySelector("#older");
@@ -46,11 +48,16 @@ function renderMessage(message) {
     ...message.attachments.map(file => "Attachment: " + (file.filename || file.contentType)),
     "", text || "[No readable body]",
   ].join("\n");
-  entry.append(summary, body);
+  const reply = document.createElement("button");
+  reply.type = "button";
+  reply.textContent = "Reply";
+  reply.onclick = () => composer.reply(message);
+  entry.append(summary, body, reply);
   return entry;
 }
 
 form.onreset = () => {
+  composer.clear();
   messages.replaceChildren();
   account = cursors = undefined;
   olderButton.disabled = true;

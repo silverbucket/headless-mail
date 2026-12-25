@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Headless Mail</title>
 <style>
@@ -18,11 +19,15 @@
   #messages details { border-top: 1px solid #8888; padding-top: .7rem }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .95rem/1.5 monospace }
   #status { white-space: pre-line }
+  dialog { width: min(42rem, 85vw); overflow-wrap: anywhere }
+  dialog::backdrop { background: #0008 }
+  #compose label { display: block; margin: .5rem 0 }
+  #receipt { white-space: pre-wrap }
 </style>
 </head>
 <body>
 <h1>Headless Mail</h1>
-<form autocomplete="off">
+<form id="reader" autocomplete="off">
   <fieldset>
     <div class="fields">
       <label>Email address<input type="email" name="address" required></label>
@@ -46,8 +51,48 @@
   </fieldset>
 </form>
 <p role="status" id="status">Check mail for recent arrivals. Load older to browse history.</p>
+<details id="compose">
+  <summary>Compose</summary>
+  <form id="draft" autocomplete="off">
+    <fieldset>
+      <p>Uses the email address and Sockethub URL above. IMAP login is optional for sending.</p>
+      <div class="fields">
+        <label>SMTP host<input name="smtpHost" required placeholder="smtp.mailbox.org"></label>
+        <label>SMTP port<select name="smtpPort">
+          <option value="465">465 · TLS</option>
+          <option value="587">587 · STARTTLS</option>
+        </select></label>
+        <label>SMTP username<input name="smtpUser" placeholder="Defaults to email address"></label>
+        <label>SMTP password<input name="smtpPassword" type="password" required></label>
+      </div>
+      <small>Use an app password with SMTP permission. An IMAP-only password won't work.</small>
+      <details id="import">
+        <summary>Paste JSON draft</summary>
+        <label>Draft JSON<textarea name="json" rows="3" placeholder='{"to":"friend@example.org","subject":"Hello","body":"Hi there"}'></textarea></label>
+        <button type="button" id="load">Load draft</button>
+      </details>
+      <p id="thread" hidden></p>
+      <label>To (comma-separated)<input name="to" type="email" multiple required></label>
+      <label>Cc<input name="cc" type="email" multiple></label>
+      <label>Subject<input name="subject" required maxlength="998"></label>
+      <label>Message<textarea name="body" required rows="8" maxlength="131072"></textarea></label>
+      <button type="submit">Review draft</button>
+      <button type="button" id="discard">Discard draft</button>
+    </fieldset>
+  </form>
+  <p role="status" id="receipt"></p>
+</details>
+<dialog id="review" aria-labelledby="review-title">
+  <h2 id="review-title">Review before sending</h2>
+  <pre id="envelope"></pre>
+  <hr>
+  <pre id="review-body"></pre>
+  <hr>
+  <button id="edit" autofocus>Back to editing</button>
+  <button id="send" type="button">Send</button>
+</dialog>
 <section id="messages" aria-label="Messages"></section>
 <footer><small><a href="https://github.com/silverbucket/headless-mail">Source code</a> · <a href="https://github.com/silverbucket/headless-mail/blob/master/LICENSE">GPLv3</a></small></footer>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -109,6 +109,21 @@ export async function readFolders(request, folders, previous = {}, { older = fal
 }
 
 export async function checkMail({ hub, address, imap, folders, older, limit }, previous) {
+  return withEmail(hub, address, { imap }, request =>
+    readFolders(request, folders, previous, { older, limit }));
+}
+
+export async function sendMail({ hub, address, smtp }, draft) {
+  return withEmail(hub, address, { smtp }, async request => {
+    const { object } = await request("send", draft);
+    if (object?.status !== "accepted-by-server" || !object.accepted?.length) {
+      throw new Error("Missing SMTP acceptance");
+    }
+    return object;
+  });
+}
+
+async function withEmail(hub, address, servers, operation) {
   const url = new URL(hub);
   const local = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
   if (url.protocol !== "https:" && !(local && url.protocol === "http:")) {
@@ -125,10 +140,10 @@ export async function checkMail({ hub, address, imap, folders, older, limit }, p
       "@context": context, actor, type,
       ...(object && { object: { type: "message", ...object } }),
     });
-    await request("credentials", { type: "credentials", from: address, imap });
+    await request("credentials", { type: "credentials", from: address, ...servers });
     await request("connect");
     try {
-      return await readFolders(request, folders, previous, { older, limit });
+      return await operation(request);
     } finally {
       await request("disconnect").catch(() => {});
     }

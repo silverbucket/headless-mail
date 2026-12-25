@@ -1,10 +1,11 @@
 # headless-mail
 
-A read-only IMAP client for bots, with a JSON CLI and a small browser UI.
+Read IMAP mail with a read-only JSON CLI or a small browser UI. The browser
+also supports reviewing and sending plain-text drafts via SMTP.
 
 Use an existing trusted Sockethub server with the email platform enabled
 (tested with 5.0.0-beta.8). Sockethub receives your credentials and connects
-to IMAP over TLS. There is no additional backend.
+to the mail server over TLS. There is no additional backend.
 
 ## Command line
 
@@ -87,6 +88,37 @@ After a check the browser remembers the IMAP host, port, authentication
 method, Sockethub URL, folders and page size on this device. **Clear**
 forgets these settings. Credentials, messages and cursors stay in memory
 only. Reloading starts a fresh session. Sockethub must allow the page's origin.
+
+### Compose and reply
+
+1. Set your email address and trusted Sockethub URL above the reader. Open
+   **Compose** or click **Reply** on a message. You can compose without an
+   IMAP login.
+2. Enter your SMTP host, port (465 for TLS or 587 for STARTTLS), username
+   and SMTP-capable app password. An IMAP-only password won't work.
+3. Enter the draft or use **Paste JSON draft → Load draft**. Use bare email
+   addresses, separated by commas or supplied as arrays.
+
+```json
+{"to":["friend@example.org"],"cc":[],"subject":"A question","body":"Are you free on Friday?"}
+```
+
+For a reply, you can paste just `{"body":"Thanks!"}`. The draft keeps the
+reply recipient and subject unless you supply replacements. With an original
+Message-ID, replies include In-Reply-To and References. **Discard draft**
+clears the thread before starting an unrelated message.
+
+4. Choose **Review draft**. Verify the servers, sender, recipients, subject
+   and body. Choose **Back to editing** to change the draft or **Send** to
+   submit the reviewed copy once. The SMTP receipt lists accepted and
+   rejected addresses, subject and time. Acceptance does not guarantee
+   delivery. If the outcome is uncertain, verify before trying again.
+
+Give drafting agents the JSON format and keep the approval tab under
+human control. The browser blocks a scripted `element.click()`, but an
+agent with full browser control can simulate user input. No drafts or
+SMTP credentials are saved to local storage. Sockethub has no IMAP append
+action, so only a provider that files outgoing mail will save a Sent copy.
 
 ## What counts as new
 
