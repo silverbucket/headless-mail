@@ -16,11 +16,11 @@ function show(message) {
   summary.textContent = [message.folder, from, message.subject || "(no subject)", message.published]
     .filter(Boolean).join(" · ");
   const body = document.createElement("pre");
-  const text = message.bodyOmitted ? "[Body too large for Sockethub]" : message.content;
+  const text = message.bodyOmitted ? "[Sockethub omitted this body (256 KiB limit). Open it in your mail provider.]" : message.content;
   body.textContent = [
     "To: " + message.to.map(person => person.address).join(", "),
     ...message.attachments.map(file => "Attachment: " + (file.filename || file.contentType)),
-    "", text || "[No plain text]",
+    "", text || "[No readable body]",
   ].join("\n");
   entry.append(summary, body);
   messages.prepend(entry);

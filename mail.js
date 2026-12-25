@@ -1,3 +1,4 @@
+import { readableMessage } from "./message.js";
 import SockethubClient from "@sockethub/client";
 import { io } from "socket.io-client";
 
@@ -50,7 +51,7 @@ export async function readFolders(request, folders, previous = {}) {
       }
       const next = page.cursors[folder];
       if (!next || !Number.isInteger(next.uid)) throw new Error("Missing folder cursor");
-      const batch = page.items.map(({ object: { html, ...message } }) => message);
+      const batch = page.items.map(readableMessage);
       messages.push(...batch);
       cursors[folder] = next;
       if (page.hasMore) more.push(folder);
