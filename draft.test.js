@@ -7,6 +7,7 @@ import { sendMail } from "./mail.js";
 const fields = {
   to: "one@example.org, two@example.org",
   cc: "copy@example.org",
+  bcc: "private@example.org, archive@example.org",
   subject: "Review this",
   body: "Hello\n<literal text> & goodbye",
 };
@@ -14,7 +15,7 @@ const fields = {
 test("JSON fills editable fields and never supplies SMTP settings or extra headers", () => {
   const input = { ...fields, to: ["one@example.org", "two@example.org"] };
   assert.deepEqual(parseDraft(JSON.stringify(input)), fields);
-  for (const key of ["from", "smtp", "hub", "bcc", "inReplyTo", "html", "send"]) {
+  for (const key of ["from", "smtp", "hub", "inReplyTo", "html", "send"]) {
     assert.throws(() => parseDraft(JSON.stringify({ ...input, [key]: "extra" })));
   }
   assert.throws(() => parseDraft(JSON.stringify({ ...input, subject: "A\r\nBcc: other@example.org" })));
@@ -26,9 +27,23 @@ test("reviewed fields map exactly to a plain text submission", () => {
   const draft = prepareDraft(fields);
   assert.deepEqual(draft, {
     to: ["one@example.org", "two@example.org"], cc: [fields.cc],
+    bcc: ["private@example.org", "archive@example.org"],
     subject: fields.subject, content: fields.body,
   });
   assert.equal("cc" in prepareDraft({ ...fields, cc: "" }), false);
+});
+
+test("Cc and Bcc are optional, separate and visible for review after JSON import", () => {
+  const parsed = parseDraft(JSON.stringify({ ...fields, cc: [], bcc: ["a@example.org", "b@example.org"] }));
+  assert.equal(parsed.bcc, "a@example.org, b@example.org");
+  const draft = prepareDraft(parsed);
+  assert.deepEqual(draft.bcc, ["a@example.org", "b@example.org"]);
+  assert.equal("cc" in draft, false);
+  assert.equal("bcc" in prepareDraft({ ...fields, bcc: "" }), false);
+  assert.throws(() => prepareDraft({ ...fields, bcc: "COPY@example.org" }), /To or Cc/);
+  assert.throws(() => prepareDraft({ ...fields, bcc: "one@example.org" }), /To or Cc/);
+  assert.throws(() => prepareDraft({ ...fields, bcc: Array(101).fill("a@example.org").join(",") }), /limit/);
+  assert.throws(() => parseDraft(JSON.stringify({ ...fields, bcc: "a@example.org\nTo: b@example.org" })));
 });
 
 test("replies preserve the thread, avoid repeated prefixes and cap references at 50", () => {

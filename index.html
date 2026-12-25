@@ -81,7 +81,11 @@
       <small>Use an address authorized by your SMTP provider. Saved aliases stay in this browser.</small>
       <p id="alias-status" role="status"></p>
       <label>To (comma-separated)<input name="to" type="email" multiple required></label>
-      <label>Cc<input name="cc" type="email" multiple></label>
+      <div class="fields">
+        <label>Cc<input name="cc" type="email" multiple></label>
+        <label>Bcc<input name="bcc" type="email" multiple></label>
+      </div>
+      <small>Separate addresses with commas. Other recipients won’t see the Bcc list.</small>
       <label>Subject<input name="subject" required maxlength="998"></label>
       <label>Message<textarea name="body" required rows="8" maxlength="131072"></textarea></label>
       <button type="submit">Review draft</button>
@@ -101,6 +105,6 @@
 </dialog>
 <section id="messages" aria-label="Messages"></section>
 <footer><small><a href="https://github.com/silverbucket/headless-mail">Source code</a> · <a href="https://github.com/silverbucket/headless-mail/blob/master/LICENSE">GPLv3</a></small></footer>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ export function setupCompose(reader) {
   let pending;
 
   function fill(draft = {}, headers = {}) {
-    for (const key of ["to", "cc", "subject", "body"]) fields[key].value = draft[key] ?? "";
+    for (const key of ["to", "cc", "bcc", "subject", "body"]) fields[key].value = draft[key] ?? "";
     fields.json.value = "";
     thread = headers;
     threadLabel.hidden = !thread.inReplyTo;
@@ -70,6 +70,7 @@ export function setupCompose(reader) {
         "From: " + from,
         "To: " + draft.to.join(", "),
         draft.cc && "Cc: " + draft.cc.join(", "),
+        draft.bcc && "Bcc: " + draft.bcc.join(", "),
         draft.inReplyTo && "In reply to: " + draft.inReplyTo,
         "Subject: " + draft.subject,
       ].filter(Boolean).join("\n");

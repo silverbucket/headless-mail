@@ -101,10 +101,12 @@ only. Reloading starts a fresh session. Sockethub must allow the page's origin.
    authorize that address. Changing From leaves both mail logins alone.
    The review and receipt show the selected sender.
 4. Enter the draft or use **Paste JSON draft → Load draft**. Use bare email
-   addresses, separated by commas or supplied as arrays.
+   addresses, separated by commas or supplied as arrays. Sockethub requires
+   at least one **To** address. **Cc** and **Bcc** are optional. Review shows
+   all recipients, but the delivered message omits the Bcc list.
 
 ```json
-{"to":["friend@example.org"],"cc":[],"subject":"A question","body":"Are you free on Friday?"}
+{"to":["friend@example.org"],"cc":["copy@example.org"],"bcc":["archive@example.org"],"subject":"A question","body":"Are you free on Friday?"}
 ```
 
 For a reply, you can paste just `{"body":"Thanks!"}`. The draft keeps the
