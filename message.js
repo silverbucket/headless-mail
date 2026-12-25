@@ -28,7 +28,21 @@ function htmlText(html) {
   return parts.join("").split("\n").map(line => line.trim()).filter(Boolean).join("\n");
 }
 
+function looksLikeHtml(text) {
+  if (/^<(?:!doctype\s+html|html|head|body)(?=[\s>])/i.test(text)) return true;
+  // Accept a wrapped fragment or multiple closed elements, but leave isolated
+  // examples like "Use <b>bold</b>" in otherwise plain messages alone.
+  if (/^<(div|p|table|section|article|h[1-6])(?=[\s>])[\s\S]*<\/\1\s*>$/i.test(text)) return true;
+  const closingTag = /<\/(?:p|div|table|tr|td|a|span|b|strong|li|h[1-6]|style|html)\s*>/gi;
+  return closingTag.test(text) && closingTag.test(text);
+}
+
 export function readableMessage({ object: { html, ...message } }) {
-  if (!message.content?.trim() && html) message.content = htmlText(html);
+  const text = message.content?.trim();
+  if (!text) {
+    if (html) message.content = htmlText(html);
+  } else if (looksLikeHtml(text)) {
+    message.content = (html && htmlText(html)) || htmlText(text);
+  }
   return message;
 }
