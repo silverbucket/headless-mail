@@ -109,12 +109,12 @@ export async function readFolders(request, folders, previous = {}, { older = fal
 }
 
 export async function checkMail({ hub, address, imap, folders, older, limit }, previous) {
-  return withEmail(hub, address, { imap }, request =>
+  return withEmail(hub, address, { from: address, imap }, request =>
     readFolders(request, folders, previous, { older, limit }));
 }
 
-export async function sendMail({ hub, address, smtp }, draft) {
-  return withEmail(hub, address, { smtp }, async request => {
+export async function sendMail({ hub, address, from = address, smtp }, draft) {
+  return withEmail(hub, address, { from, smtp }, async request => {
     const { object } = await request("send", draft);
     if (object?.status !== "accepted-by-server" || !object.accepted?.length) {
       throw new Error("Missing SMTP acceptance");
@@ -123,7 +123,7 @@ export async function sendMail({ hub, address, smtp }, draft) {
   });
 }
 
-async function withEmail(hub, address, servers, operation) {
+async function withEmail(hub, address, credentials, operation) {
   const url = new URL(hub);
   const local = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
   if (url.protocol !== "https:" && !(local && url.protocol === "http:")) {
@@ -140,7 +140,7 @@ async function withEmail(hub, address, servers, operation) {
       "@context": context, actor, type,
       ...(object && { object: { type: "message", ...object } }),
     });
-    await request("credentials", { type: "credentials", from: address, ...servers });
+    await request("credentials", { type: "credentials", ...credentials });
     await request("connect");
     try {
       return await operation(request);

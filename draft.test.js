@@ -77,6 +77,13 @@ test("SMTP uses separate credentials, reports partial rejection and never retrie
   assert.deepEqual(calls[0].object, { type: "credentials", from: account.address, smtp: account.smtp });
   assert.deepEqual(calls[2].object, { type: "message", ...draft });
   calls.length = 0;
+  const smtp = { ...account.smtp, username: "mailbox-login" };
+  const from = "alias@example.net";
+  await sendMail({ ...account, from, smtp }, draft);
+  assert.deepEqual(calls[0].object, { type: "credentials", from, smtp });
+  assert.equal(calls[2].actor.id, account.address);
+  assert.deepEqual(calls[2].object, { type: "message", ...draft });
+  calls.length = 0;
   response = { error: "uncertain" };
   await assert.rejects(sendMail(account, draft), /uncertain/);
   assert.deepEqual(calls.map(call => call.type), ["credentials", "connect", "send", "disconnect"]);

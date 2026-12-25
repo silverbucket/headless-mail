@@ -96,7 +96,11 @@ only. Reloading starts a fresh session. Sockethub must allow the page's origin.
    IMAP login.
 2. Enter your SMTP host, port (465 for TLS or 587 for STARTTLS), username
    and SMTP-capable app password. An IMAP-only password won't work.
-3. Enter the draft or use **Paste JSON draft → Load draft**. Use bare email
+3. **From** defaults to your account email. Choose a saved alias or
+   **Custom address…** to type a one-off sender. Your SMTP provider must
+   authorize that address. Changing From leaves both mail logins alone.
+   The review and receipt show the selected sender.
+4. Enter the draft or use **Paste JSON draft → Load draft**. Use bare email
    addresses, separated by commas or supplied as arrays.
 
 ```json
@@ -108,11 +112,17 @@ reply recipient and subject unless you supply replacements. With an original
 Message-ID, replies include In-Reply-To and References. **Discard draft**
 clears the thread before starting an unrelated message.
 
-4. Choose **Review draft**. Verify the servers, sender, recipients, subject
+5. Choose **Review draft**. Verify the servers, sender, recipients, subject
    and body. Choose **Back to editing** to change the draft or **Send** to
    submit the reviewed copy once. The SMTP receipt lists accepted and
    rejected addresses, subject and time. Acceptance does not guarantee
    delivery. If the outcome is uncertain, verify before trying again.
+
+**Save alias** stores the alias and associated account email in this
+browser. Re-enter the account email after a reload to see its aliases.
+**Forget alias** removes the selected address. **Clear** removes all saved
+aliases and settings. A successful send, discard or new reply resets From
+to the account email. Imported JSON cannot change the sender.
 
 Give drafting agents the JSON format and keep the approval tab under
 human control. The browser blocks a scripted `element.click()`, but an

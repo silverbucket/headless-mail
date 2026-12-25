@@ -1,10 +1,12 @@
 import { parseDraft, prepareDraft, replyDraft } from "./draft.js";
+import { setupSender } from "./sender.js";
 import { sendMail } from "./mail.js";
 
 export function setupCompose(reader) {
   const panel = document.querySelector("#compose");
   const form = document.querySelector("#draft");
   const fields = form.elements;
+  const sender = setupSender(reader.elements.address, fields);
   const dialog = document.querySelector("#review");
   const receipt = document.querySelector("#receipt");
   const threadLabel = document.querySelector("#thread");
@@ -21,7 +23,10 @@ export function setupCompose(reader) {
     receipt.textContent = "";
   }
 
-  document.querySelector("#discard").onclick = () => fill();
+  document.querySelector("#discard").onclick = () => {
+    fill();
+    sender.reset();
+  };
   document.querySelector("#load").onclick = () => {
     try {
       const defaults = thread.inReplyTo ? { to: fields.to.value, subject: fields.subject.value } : {};
@@ -46,6 +51,7 @@ export function setupCompose(reader) {
       return;
     }
     const address = reader.elements.address.value;
+    const from = sender.value();
     const hub = reader.elements.hub.value;
     const data = Object.fromEntries(new FormData(form));
     try {
@@ -61,14 +67,14 @@ export function setupCompose(reader) {
       document.querySelector("#envelope").textContent = [
         "Sockethub: " + hub,
         "SMTP: " + smtp.host + ":" + smtp.port,
-        "From: " + address,
+        "From: " + from,
         "To: " + draft.to.join(", "),
         draft.cc && "Cc: " + draft.cc.join(", "),
         draft.inReplyTo && "In reply to: " + draft.inReplyTo,
         "Subject: " + draft.subject,
       ].filter(Boolean).join("\n");
       document.querySelector("#review-body").textContent = draft.content;
-      pending = { config: { hub, address, smtp }, draft };
+      pending = { config: { hub, address, from, smtp }, draft };
       dialog.showModal();
     } catch (error) {
       receipt.textContent = error.message;
@@ -93,9 +99,10 @@ export function setupCompose(reader) {
     try {
       const result = await sendMail(config, draft);
       fill();
+      sender.reset();
       receipt.textContent = [
         "SMTP accepted at " + new Date().toISOString(),
-        "From: " + config.address,
+        "From: " + config.from,
         "Accepted: " + result.accepted.join(", "),
         result.rejected?.length && "Rejected: " + result.rejected.join(", "),
         "Subject: " + draft.subject,
@@ -117,6 +124,7 @@ export function setupCompose(reader) {
       try {
         const { draft, thread } = replyDraft(message);
         fill(draft, thread);
+        sender.reset();
         fields.body.focus();
       } catch (error) {
         receipt.textContent = "Cannot prepare reply. " + error.message;
@@ -125,6 +133,7 @@ export function setupCompose(reader) {
     clear() {
       dialog.close();
       form.reset();
+      sender.clear();
       fill();
       panel.open = false;
     },
