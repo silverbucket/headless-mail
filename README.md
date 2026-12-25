@@ -97,3 +97,7 @@ should serve files from the repository root. The default Git remote is
 You can also run `bun run deploy` from a clean local `master` checkout
 with SSH access to 5apps. The same remote override works as an environment
 variable. Users enter mail credentials at runtime.
+
+## License
+
+Headless Mail is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).
