@@ -1,0 +1,14 @@
+{
+  "name": "headless-mail",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build browser.js --target=browser --outfile=app.js --minify",
+    "mail": "node cli.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@sockethub/client": "5.0.0-beta.8",
+    "socket.io-client": "^4.8.3"
+  }
+}

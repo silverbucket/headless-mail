@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headless Mail</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif }
+  body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; overflow-wrap: anywhere }
+  h1 { font-size: 1.4rem }
+  fieldset { padding: 0; margin: 0; border: none; min-width: 0 }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem,100%),1fr)); gap: .6rem 1rem }
+  input, textarea, button, select { font: inherit; padding: .35rem }
+  input, textarea, select { width: 100%; box-sizing: border-box; display: block }
+  summary, button { cursor: pointer }
+  button { padding-inline: 1rem }
+  details { margin: .8rem 0 }
+  #messages details { border-top: 1px solid #8888; padding-top: .7rem }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .95rem/1.5 monospace }
+  #status { white-space: pre-line }
+</style>
+<h1>Headless Mail</h1>
+<form autocomplete="off">
+  <fieldset>
+    <div class="fields">
+      <label>Email address<input type="email" name="address" required></label>
+      <label>IMAP host<input name="host" placeholder="imap.example.com" required></label>
+      <label>Password or access token<input name="secret" type="password" required></label>
+      <label>Folders, one per line<textarea name="folders" rows="2" required>INBOX</textarea></label>
+    </div>
+    <details>
+      <summary>Connection settings</summary>
+      <div class="fields">
+        <label>Sockethub URL<input name="hub" type="url" value="http://localhost:10550" required></label>
+        <label>Username<input name="username" placeholder="Defaults to email address"></label>
+        <label>IMAP port (TLS)<input name="port" type="number" min="1" max="65535" value="993" required></label>
+        <label>Authentication<select name="auth"><option value="password">Password</option><option value="token">Access token</option></select></label>
+      </div>
+    </details>
+    <button type="submit">Check mail</button>
+    <button type="reset">Clear</button>
+  </fieldset>
+</form>
+<p role="status" id="status">First check shows recent mail. Check again for new arrivals.</p>
+<section id="messages" aria-label="Messages"></section>
+<script src="app.js"></script>
+</html>
