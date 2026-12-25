@@ -5,11 +5,35 @@ const form = document.querySelector("form");
 const fields = document.querySelector("fieldset");
 const status = document.querySelector("#status");
 const messages = document.querySelector("#messages");
+const olderButton = document.querySelector("#older");
+const settingsKey = "headless-mail.settings";
+const preferences = ["host", "hub", "port", "folders", "limit", "auth"];
+try {
+  const saved = JSON.parse(localStorage.getItem(settingsKey));
+  for (const key of preferences) {
+    if (typeof saved?.[key] === "string") form.elements[key].value = saved[key];
+  }
+} catch {
+  // Storage can be blocked by browser privacy settings.
+}
+
+function saveSettings(data) {
+  try {
+    const hub = new URL(data.hub);
+    const settings = Object.fromEntries(preferences.map(key => [key, data[key]]));
+    if (hub.username || hub.password || hub.search || hub.hash) delete settings.hub;
+    localStorage.setItem(settingsKey, JSON.stringify(settings));
+  } catch {
+    // Checking mail works even without persistent settings.
+  }
+}
+
 let account;
 let cursors;
 
-function show(message) {
+function renderMessage(message) {
   const entry = document.createElement("details");
+  entry.dataset.folder = message.folder;
   entry.dataset.id = message.id;
   const summary = document.createElement("summary");
   const from = message.from.map(person => person.address).join(", ") || "Unknown sender";
@@ -23,12 +47,14 @@ function show(message) {
     "", text || "[No readable body]",
   ].join("\n");
   entry.append(summary, body);
-  messages.prepend(entry);
+  return entry;
 }
 
 form.onreset = () => {
   messages.replaceChildren();
   account = cursors = undefined;
+  olderButton.disabled = true;
+  try { localStorage.removeItem(settingsKey); } catch {}
   status.textContent = "Cleared.";
 };
 
@@ -36,6 +62,8 @@ form.onsubmit = async event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(form));
   const config = {
+    older: event.submitter === olderButton,
+    limit: Number(data.limit),
     hub: data.hub,
     address: data.address,
     folders: data.folders.split("\n").map(line => line.trim()).filter(Boolean),
@@ -53,16 +81,28 @@ form.onsubmit = async event => {
     messages.replaceChildren();
     account = accountKey(config);
     cursors = undefined;
+    olderButton.disabled = true;
+    config.older = false;
   }
   fields.disabled = true;
-  status.textContent = "Checking…";
+  status.textContent = config.older ? "Loading older mail…" : "Checking…";
   try {
     const result = await checkMail(config, cursors);
-    result.messages.forEach(show);
+    saveSettings(data);
+    if (result.reset.length) {
+      for (const entry of messages.querySelectorAll("details")) {
+        if (result.reset.includes(entry.dataset.folder)) entry.remove();
+      }
+    }
+    const entries = result.messages.map(renderMessage).reverse();
+    if (config.older) messages.append(...entries);
+    else messages.prepend(...entries);
     cursors = result.cursors;
+    olderButton.disabled = !config.folders.some(folder => cursors[folder]?.olderThrough > 0);
     status.textContent = [
       `${result.messages.length} messages received this check.`,
-      result.more.length && "Check again for more in " + result.more.join(", "),
+      !config.older && result.more.length && "Check again for more in " + result.more.join(", "),
+      config.older && olderButton.disabled && !result.errors.length && "Start of folder history reached.",
       result.reset.length && "Folder history reset in " + result.reset.join(", "),
       ...result.errors.map(({ folder, error }) => folder + " — " + error),
     ].filter(Boolean).join("\n");

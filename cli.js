@@ -1,18 +1,24 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
 import { accountKey, checkMail } from "./mail.js";
 
 async function main() {
   const env = process.env;
   const address = env.MAIL_ADDRESS;
-  const folders = process.argv.slice(2);
-  if (folders.includes("--help")) {
-    console.log("MAIL_ADDRESS, IMAP_HOST and IMAP_PASSWORD or IMAP_TOKEN required.\nnode cli.js [INBOX] [Folder ...]");
+  const { positionals: folders, values } = parseArgs({
+    allowPositionals: true,
+    options: { older: { type: "boolean" }, limit: { type: "string" }, help: { type: "boolean" } },
+  });
+  if (values.help) {
+    console.log("MAIL_ADDRESS, IMAP_HOST and IMAP_PASSWORD or IMAP_TOKEN required.\nnode cli.js [--older] [--limit 1-50] [INBOX] [Folder ...]");
     return;
   }
   if (!address || !env.IMAP_HOST || !(env.IMAP_PASSWORD || env.IMAP_TOKEN)) {
     throw new Error("Set MAIL_ADDRESS, IMAP_HOST and IMAP_PASSWORD or IMAP_TOKEN");
   }
   const config = {
+    older: values.older,
+    limit: Number(values.limit ?? 20),
     hub: env.SOCKETHUB_URL || "http://localhost:10550",
     address,
     imap: {

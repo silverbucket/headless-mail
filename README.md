@@ -19,15 +19,23 @@ export SOCKETHUB_URL=http://localhost:10550
 node cli.js INBOX 'Lists/Orders' 'Project updates'
 ```
 
-Run the same command again to check for arrivals. Omit folder arguments
-for INBOX alone. Optional settings are `IMAP_USER` (defaults to the email
+Run the same command again to check for arrivals. Add `--older` to walk
+back through earlier mail without changing where new-mail checks resume.
+Set `--limit` to 1–50 messages per folder (default 20). For example, after
+the first check above, run this for the previous ten messages in INBOX.
+
+```sh
+node cli.js --older --limit 10 INBOX
+```
+
+Omit folder arguments for INBOX alone. Optional settings are `IMAP_USER` (defaults to the email
 address), `IMAP_PORT` (993, implicit TLS), and `MAIL_STATE` (defaults to
 `.mail-state.json` in the working directory). Use HTTPS for remote Sockethub.
 
 One JSON object goes to stdout. A quiet poll looks like this.
 
 ```json
-{"messages":[],"more":[],"errors":[],"reset":[]}
+{"messages":[],"more":[],"older":[],"errors":[],"reset":[]}
 ```
 
 - Read each message's `folder`, `id`, `from`, `subject`, `published` and
@@ -36,8 +44,10 @@ One JSON object goes to stdout. A quiet poll looks like this.
   from HTML without rendering it or loading external resources. Sockethub
   returns attachment metadata only. For messages over 256 KiB it sets
   `bodyOmitted` and sends no body, so even a partial preview is unavailable.
-- Run again while `more` lists folders, even on an empty page. A check
-  fetches one page of up to 20 messages per folder in increasing UID order.
+- Repeat the same command while `more` lists folders, even on an empty page.
+  `older` lists folders with earlier UID ranges left to scan. Each page is
+  ordered by increasing UID within each folder. With a state file from before
+  history support, the first older pages can overlap previously seen mail.
 - Check `errors` for individual folder failures. Successful folders still
   advance. A nonzero exit means a partial or fatal failure. Fatal errors go
   to stderr as JSON.
@@ -68,17 +78,23 @@ For a line like `* LIST (\HasNoChildren) "/" "Lists/Orders"`, pass
 ## Browser
 
 Run `bun run build` and open `index.html`. Enter one folder per line, click
-**Check mail**, then expand a message to read it. Check again to append new
-arrivals. **Clear** or reload to forget this session. The browser keeps
-credentials, messages and cursors in memory only. Sockethub must allow the
-page's origin.
+**Check mail**, then expand a message to read it. **Load older** adds
+earlier messages below the list. **Check mail** adds new arrivals at the
+top. Set the page size under **Connection settings**.
+
+After a check the browser remembers the IMAP host, port, authentication
+method, Sockethub URL, folders and page size on this device. **Clear**
+forgets these settings. Credentials, messages and cursors stay in memory
+only. Reloading starts a fresh session. Sockethub must allow the page's origin.
 
 ## What counts as new
 
 Sockethub requires explicit folder names. On first use, the client asks
-for the current end of each folder with watch/unwatch and scans the last
-20 UID positions. Deleted or moved messages can leave gaps. Subsequent
-checks fetch higher UIDs, regardless of read flags. The client never marks
+for the current end of each folder with watch/unwatch. It scans backwards
+to fill the page, skipping gaps left by deleted or moved mail. A check
+scans at most 12 ranges per folder so very sparse folders can return a
+short page. Use **Load older** or `--older` to continue. Subsequent
+new-mail checks fetch higher UIDs, regardless of read flags. The client never marks
 mail as read. If IMAP UIDVALIDITY changes, the affected folder restarts
 with the recent window and appears in `reset`.
 

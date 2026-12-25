@@ -37,15 +37,17 @@
         <label>Username<input name="username" placeholder="Defaults to email address"></label>
         <label>IMAP port (TLS)<input name="port" type="number" min="1" max="65535" value="993" required></label>
         <label>Authentication<select name="auth"><option value="password">Password</option><option value="token">Access token</option></select></label>
+        <label>Messages per folder<input name="limit" type="number" min="1" max="50" value="20" required></label>
       </div>
     </details>
     <button type="submit">Check mail</button>
+    <button type="submit" id="older" disabled>Load older</button>
     <button type="reset">Clear</button>
   </fieldset>
 </form>
-<p role="status" id="status">First check shows recent mail. Check again for new arrivals.</p>
+<p role="status" id="status">Check mail for recent arrivals. Load older to browse history.</p>
 <section id="messages" aria-label="Messages"></section>
 <footer><small><a href="https://github.com/silverbucket/headless-mail">Source code</a> · <a href="https://github.com/silverbucket/headless-mail/blob/master/LICENSE">GPLv3</a></small></footer>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
