@@ -20,4 +20,9 @@ if git -C "$site" diff --cached --quiet; then
   exit 0
 fi
 git -C "$site" commit -m "Deploy headless-mail $(git rev-parse --short HEAD)"
-git -C "$site" push origin HEAD:refs/heads/master
+# 5apps can accept the Git push but reject the site in its post-receive hook.
+git -C "$site" push origin HEAD:refs/heads/master 2>&1 | tee "$site/push.log"
+if grep -Eqi '^remote:.*(error:|failed)' "$site/push.log"; then
+  echo "5apps reported a deployment failure." >&2
+  exit 1
+fi

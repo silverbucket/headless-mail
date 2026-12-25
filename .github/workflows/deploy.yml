@@ -30,3 +30,14 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           bash scripts/deploy.sh
+      - name: Verify live site
+        env:
+          SITE_URL: ${{ vars.FIVEAPPS_URL || 'https://headless-mail.5apps.com' }}
+        run: |
+          for file in index.html app.js; do
+            curl -fsSL --retry 4 --retry-all-errors --max-time 15 \
+              "$SITE_URL/${file#index.html}?deploy=$GITHUB_SHA" -o "$RUNNER_TEMP/$file"
+            test -s "$RUNNER_TEMP/$file"
+          done
+          grep -Fq '<title>Headless Mail</title>' "$RUNNER_TEMP/index.html"
+          node --check "$RUNNER_TEMP/app.js"

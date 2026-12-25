@@ -96,7 +96,8 @@ should serve files from the repository root. The default Git remote is
 
 You can also run `bun run deploy` from a clean local `master` checkout
 with SSH access to 5apps. The same remote override works as an environment
-variable. Users enter mail credentials at runtime.
+variable. Set the Actions variable `FIVEAPPS_URL` to override the live check
+URL (default `https://headless-mail.5apps.com`). Users enter mail credentials at runtime.
 
 ## License
 
